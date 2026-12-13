@@ -77,10 +77,29 @@ begin
   end;
 end;
 
+{ the shell of the system: $SHELL (or sh), or %COMSPEC% on Windows }
+function ShellProgram: string;
+begin
+{$IFDEF WINDOWS}
+  Result := GetEnvironmentVariable('COMSPEC');
+  if Result = '' then Result := 'cmd.exe';
+{$ELSE}
+  Result := GetEnvironmentVariable('SHELL');
+  if Result = '' then Result := '/bin/sh';
+{$ENDIF}
+end;
+
+function ShellRunFlag: string;
+begin
+{$IFDEF WINDOWS}
+  Result := '/C';
+{$ELSE}
+  Result := '-c';
+{$ENDIF}
+end;
+
 { /System and {SYSTEM}: the screen is given back to the terminal while a shell or a command runs }
 procedure RunSystem;
-var
-  sh: string;
 begin
   S.SystemPending := False;
   S.CheckModified;
@@ -93,12 +112,10 @@ begin
       begin
         WriteLn;
         WriteLn('mkspread: type exit to return to the worksheet.');
-        sh := GetEnvironmentVariable('SHELL');
-        if sh = '' then sh := '/bin/sh';
-        ExecuteProcess(sh, []);
+        ExecuteProcess(ShellProgram, []);
       end
       else
-        ExecuteProcess('/bin/sh', ['-c', S.SystemCmd]);
+        ExecuteProcess(ShellProgram, [ShellRunFlag, S.SystemCmd]);
     except
       on E: Exception do S.Msg := 'Cannot run the shell';
     end;

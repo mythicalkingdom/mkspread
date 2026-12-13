@@ -3338,6 +3338,11 @@ begin
   CheckStr(cfg2.Directory, '/tmp', 'directory');
   CheckStr(cfg2.PrintName, 'office', 'printer name');
   Check(ParseConfig('punctuation = Z'#10, cfg2) <> '', 'a bad punctuation letter is reported');
+  cfg.PrintCommand := 'lpr -P office';
+  DefaultConfig(cfg2);
+  CheckStr(ParseConfig(FormatConfig(cfg), cfg2), '', 'print-command is written and read');
+  CheckStr(cfg2.PrintCommand, 'lpr -P office', 'the print command');
+  Check(Pos('mkspread', StateDir) > 0, 'the state folder is named after the program');
 
   { the menu }
   S := TSession.Create;

@@ -18,6 +18,7 @@ type
     AutoLF, PrintWait: Boolean;
     PrintLeft, PrintRight, PrintTop, PrintBottom, PrintLength: Integer;
     PrintSetup, PrintName: string;
+    PrintCommand: string;          { receives the text on its input; empty = lp on Linux }
     Directory: string;
     Punctuation: Integer;          { 0..7 = A..H }
     CurrencySym: string;
@@ -31,6 +32,8 @@ type
   end;
 
 function ConfigDir: string;
+{ where the recovery files go: $XDG_STATE_HOME/mkspread, %LOCALAPPDATA%\mkspread on Windows }
+function StateDir: string;
 function ConfigPath: string;
 procedure DefaultConfig(out cfg: TConfig);
 
@@ -55,8 +58,28 @@ function ConfigDir: string;
 var
   d: string;
 begin
+{$IFDEF WINDOWS}
+  d := GetEnvironmentVariable('APPDATA');
+  if d = '' then d := GetEnvironmentVariable('USERPROFILE');
+{$ELSE}
   d := GetEnvironmentVariable('XDG_CONFIG_HOME');
   if d = '' then d := IncludeTrailingPathDelimiter(GetEnvironmentVariable('HOME')) + '.config';
+{$ENDIF}
+  Result := IncludeTrailingPathDelimiter(d) + 'mkspread';
+end;
+
+function StateDir: string;
+var
+  d: string;
+begin
+{$IFDEF WINDOWS}
+  d := GetEnvironmentVariable('LOCALAPPDATA');
+  if d = '' then d := GetEnvironmentVariable('APPDATA');
+  if d = '' then d := GetEnvironmentVariable('USERPROFILE');
+{$ELSE}
+  d := GetEnvironmentVariable('XDG_STATE_HOME');
+  if d = '' then d := IncludeTrailingPathDelimiter(GetEnvironmentVariable('HOME')) + '.local/state';
+{$ENDIF}
   Result := IncludeTrailingPathDelimiter(d) + 'mkspread';
 end;
 
@@ -80,6 +103,7 @@ begin
   cfg.PrintLength := 66;
   cfg.PrintSetup := '';
   cfg.PrintName := '';
+  cfg.PrintCommand := '';
   cfg.Directory := '';
   cfg.Punctuation := 0;
   cfg.CurrencySym := '$';
@@ -149,7 +173,7 @@ begin
   else if key = 'negative' then Result := (s = 'parentheses') or (s = 'sign')
   else if key = 'clock' then Result := (s = 'standard') or (s = 'international') or (s = 'none')
   else if key = 'help' then Result := (s = 'instant') or (s = 'removable')
-  else if (key = 'print-setup') or (key = 'print-name') or (key = 'directory') or (key = 'currency') then
+  else if (key = 'print-setup') or (key = 'print-name') or (key = 'print-command') or (key = 'directory') or (key = 'currency') then
     Result := True
   else
     exit(False);
@@ -166,6 +190,7 @@ begin
   else if key = 'beep' then begin YesNo(val, b); cfg.Beep := b; end
   else if key = 'print-setup' then cfg.PrintSetup := val
   else if key = 'print-name' then cfg.PrintName := val
+  else if key = 'print-command' then cfg.PrintCommand := val
   else if key = 'directory' then cfg.Directory := val
   else if key = 'currency' then cfg.CurrencySym := val
   else if key = 'punctuation' then cfg.Punctuation := LetterIndex(val, 7)
@@ -276,6 +301,7 @@ begin
     'print-wait = ' + YN(cfg.PrintWait) + LineEnding +
     'print-setup = ' + cfg.PrintSetup + LineEnding +
     'print-name = ' + cfg.PrintName + LineEnding +
+    'print-command = ' + cfg.PrintCommand + LineEnding +
     'punctuation = ' + Chr(65 + cfg.Punctuation) + LineEnding +
     'currency = ' + cfg.CurrencySym + LineEnding +
     'currency-position = ' + pos + LineEnding;

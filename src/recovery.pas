@@ -40,21 +40,17 @@ procedure InstallHangupHandlers;       { call after the terminal is opened: mktu
 
 implementation
 
-uses SysUtils, Classes, BaseUnix, MKSignal, cmdfile;
+uses SysUtils, Classes, MKSignal, MKRun, MKPlat, config, cmdfile;
 
 function RecoveryDir: string;
-var
-  d: string;
 begin
   if RecoveryDirOverride <> '' then exit(RecoveryDirOverride);
-  d := GetEnvironmentVariable('XDG_STATE_HOME');
-  if d = '' then d := IncludeTrailingPathDelimiter(GetEnvironmentVariable('HOME')) + '.local/state';
-  Result := IncludeTrailingPathDelimiter(d) + 'mkspread/recover';
+  Result := IncludeTrailingPathDelimiter(StateDir) + 'recover';
 end;
 
 function MyBase: string;
 begin
-  Result := IncludeTrailingPathDelimiter(RecoveryDir) + IntToStr(Integer(FpGetPid));
+  Result := IncludeTrailingPathDelimiter(RecoveryDir) + IntToStr(MKProcessID);
 end;
 
 procedure WriteRecovery(S: TSession);
@@ -94,7 +90,7 @@ end;
 
 function Alive(pid: Integer): Boolean;
 begin
-  Result := (FpKill(pid, 0) = 0) or (fpgeterrno = ESysEPERM);
+  Result := runAlive(pid);
 end;
 
 function FindStale: TStale;

@@ -37,7 +37,7 @@ function PrintReturnPath(const path: string): string;
 
 implementation
 
-uses SysUtils, Classes, Process, sheet, editops, printing;
+uses SysUtils, Classes, MKRun, MKPlat, sheet, editops, printing;
 
 { ---------------------------------------------------------------- output }
 
@@ -52,22 +52,26 @@ begin
   S.Print.Pending := S.Print.Pending + text;
 end;
 
-function PrinterCommand: string;
+{ the command that receives the text on its standard input: for tests, the environment, the
+  configuration file, or lp (Linux; with the queue name of the printer defaults) }
+function PrinterCommand(S: TSession): string;
 begin
   Result := PrintCommandOverride;
   if Result = '' then Result := GetEnvironmentVariable('MKSPREAD_PRINT_COMMAND');
+  if Result = '' then Result := S.Cfg.PrintCommand;
+{$IFNDEF WINDOWS}
   if Result = '' then
-    if PrintDefaults.Name <> '' then Result := 'lp -d ''' + StringReplace(PrintDefaults.Name, '''', '', [rfReplaceAll]) + ''''
+    if PrintDefaults.Name <> '' then Result := 'lp -d ' + runShellQuote(PrintDefaults.Name)
     else Result := 'lp';
+{$ENDIF}
 end;
 
 procedure FlushPrint(S: TSession);
 var
   f: TFileStream;
-  p: TProcess;
-  data, reply: string;
-  buf: array[0..1023] of Byte;
-  n: Integer;
+  data, cmd, tmp, errf, reply: string;
+  code: Integer;
+  sl: TStringList;
 begin
   data := S.Print.Pending;
   if data = '' then exit;
@@ -92,31 +96,45 @@ begin
     end;
     exit;
   end;
-  p := TProcess.Create(nil);
+  cmd := PrinterCommand(S);
+  if cmd = '' then
+  begin
+    S.Msg := 'No print command: set print-command in the configuration file';
+    exit;
+  end;
+  { the text goes to a temporary file that is the command's input; what it says on its
+    error output comes back from another }
+  tmp := MKTempDir + 'mkspread-' + IntToStr(MKProcessID) + '.prn';
+  errf := MKTempDir + 'mkspread-' + IntToStr(MKProcessID) + '.err';
   try
     try
-      p.Executable := '/bin/sh';
-      p.Parameters.Add('-c');
-      p.Parameters.Add(PrinterCommand);
-      p.Options := [poUsePipes, poStderrToOutPut];
-      p.Execute;
-      p.Input.WriteBuffer(data[1], Length(data));
-      p.CloseInput;
+      f := TFileStream.Create(tmp, fmCreate);
+      try
+        f.WriteBuffer(data[1], Length(data));
+      finally
+        f.Free;
+      end;
+      code := runShell(cmd + ' <' + runShellQuote(tmp) + ' 2>' + runShellQuote(errf), 0);
       reply := '';
-      repeat
-        n := p.Output.Read(buf, SizeOf(buf));
-        if n > 0 then SetString(reply, PChar(@buf[0]), n);
-      until n <= 0;
-      p.WaitOnExit;
-      if p.ExitStatus <> 0 then
-        S.Msg := 'Printer command failed: ' + Trim(Copy(reply, 1, 60))
-      else
-        S.Msg := 'Sent to the printer';
+      if FileExists(errf) then
+      begin
+        sl := TStringList.Create;
+        try
+          sl.LoadFromFile(errf);
+          reply := Trim(Copy(sl.Text, 1, 60));
+        finally
+          sl.Free;
+        end;
+      end;
+      if code = 0 then S.Msg := 'Sent to the printer'
+      else if code < 0 then S.Msg := 'Cannot run the print command'
+      else S.Msg := 'Printer command failed: ' + reply;
     except
       on E: Exception do S.Msg := 'Cannot run the print command';
     end;
   finally
-    p.Free;
+    DeleteFile(tmp);
+    DeleteFile(errf);
   end;
 end;
 

@@ -52,6 +52,12 @@ test: build/test_core build/test_samples all
 	./build/test_samples
 	python3 tests/ui_test.py
 
+# compile (and link) for 64-bit Windows with mkrtl's cross-compiler script; needs MK_WIN64_UNITS
+# (the win64 units of the run-time library) and the win64 FPC packages in MK_WIN64_PACKAGES
+wincheck:
+	mkdir -p build/win
+	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspread.pas
+
 clean:
 	rm -f build/*
 	touch build/.gitkeep
