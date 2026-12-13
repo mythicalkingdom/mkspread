@@ -4,7 +4,15 @@ A terminal spreadsheet for people who know the classic DOS spreadsheets:
 same screen layout, same `/` menu, same keystrokes.  Reads and writes
 `.WK1` / `.WKS` files.  GPL-3.0-or-later.
 
-Status: **0.10**.  Working: formulas and the `@function` library, editing
+![The worksheet screen](docs/images/worksheet.png)
+
+![A menu open](docs/images/menu.png)
+
+![Help](docs/images/help.png)
+
+(The screenshots are made by `tools/screenshot.py` from the real program.)
+
+Status: **0.10.1**.  Working: formulas and the `@function` library, editing
 commands, range names, titles, windows, worksheet files (`.WK1`, `.WKS`, text
 import), macros with recording and step mode, the `/Data` commands, `/Print`
 (to a file or through `lp`), context help (F1), F4 and pointing in formulas,

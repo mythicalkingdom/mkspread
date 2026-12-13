@@ -7,7 +7,7 @@ interface
 
 const
   ProgramName = 'mkspread';
-  ProgramVersion = '0.10.0';
+  ProgramVersion = '0.10.1';
 
 { the text printed by --version }
 function VersionText: string;
