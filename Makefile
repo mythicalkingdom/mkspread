@@ -1,6 +1,12 @@
 FPC   = fpc
-FLAGS = -Mobjfpc -Sh -O2 -Fusrc -FEbuild -FUbuild
-SRCS  = $(wildcard src/*.pas)
+MKRTL = mkrtl/src
+MKTUI = mktui/src
+FLAGS = -Mobjfpc -Sh -O2 -Fusrc -Fu$(MKRTL) -Fu$(MKTUI) -Fi$(MKRTL) -Fi$(MKTUI) -FEbuild -FUbuild
+SRCS  = $(wildcard src/*.pas) $(wildcard $(MKRTL)/*.pas) $(wildcard $(MKTUI)/*.pas)
+
+ifeq ($(wildcard $(MKRTL)/MKB.Def),)
+$(error mkrtl and mktui are git submodules: run 'git submodule update --init')
+endif
 
 all: build/mkspread
 

@@ -31,14 +31,16 @@ procedure RemoveRecovery;                  { this process's files }
 function FindStale: TStale;                { a recovery file of a process that is gone }
 procedure DeleteStale(const st: TStale);
 
-{ stops the process cleanly when the terminal goes away: sets Hangup }
+{ the terminal goes away (hangup) or the program is asked to stop: Hangup is set and the main
+  loop saves what there is and ends.  While a shell runs (/System) Ctrl-C belongs to it. }
 var
   Hangup: Boolean = False;
-procedure InstallHangupHandlers;
+  InShell: Boolean = False;
+procedure InstallHangupHandlers;       { call after the terminal is opened: mktui sets its own }
 
 implementation
 
-uses SysUtils, Classes, BaseUnix, cmdfile;
+uses SysUtils, Classes, BaseUnix, MKSignal, cmdfile;
 
 function RecoveryDir: string;
 var
@@ -149,15 +151,14 @@ begin
   DeleteFile(ChangeFileExt(st.Path, '.txt'));
 end;
 
-procedure HangupHandler(sig: cint); cdecl;
+procedure OnStopSignal;
 begin
-  Hangup := True;
+  if not InShell then Hangup := True;
 end;
 
 procedure InstallHangupHandlers;
 begin
-  FpSignal(SIGHUP, @HangupHandler);
-  FpSignal(SIGTERM, @HangupHandler);
+  sigHandle(@OnStopSignal, @OnStopSignal);        { SIGTERM, SIGINT and SIGHUP; Ctrl-C and closing the console on Windows }
 end;
 
 end.

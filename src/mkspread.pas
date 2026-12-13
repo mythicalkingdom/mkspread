@@ -17,7 +17,7 @@
 program mkspread;
 {$mode objfpc}{$H+}
 
-uses SysUtils, DateUtils, StrUtils, BaseUnix, keys, terminal, session, commands, controller, view, demo, keytest,
+uses SysUtils, DateUtils, StrUtils, keys, terminal, session, commands, controller, view, demo, keytest,
      cmdfile, macro, version, config, recovery, defaults;
 
 procedure Usage;
@@ -81,16 +81,12 @@ end;
 procedure RunSystem;
 var
   sh: string;
-  oldInt: SigActionRec;
-  ign: SigActionRec;
 begin
   S.SystemPending := False;
   S.CheckModified;
   if S.Modified and not noRecovery and (cfg.RecoverySeconds > 0) then WriteRecovery(S);   { just in case }
   TermSuspend;
-  FillChar(ign, SizeOf(ign), 0);
-  ign.sa_handler := SigActionHandler(SIG_IGN);
-  FpSigAction(SIGINT, @ign, @oldInt);                  { Ctrl-C is for the program that runs }
+  InShell := True;                                      { Ctrl-C is for the program that runs }
   try
     try
       if S.SystemCmd = '' then
@@ -107,7 +103,7 @@ begin
       on E: Exception do S.Msg := 'Cannot run the shell';
     end;
   finally
-    FpSigAction(SIGINT, @oldInt, nil);
+    InShell := False;
     TermResume;
   end;
   needDraw := True;
@@ -202,11 +198,15 @@ begin
   lastRecovery := Now;
   lastAutosave := Now;
   recChanges := S.Changes;
-  InstallHangupHandlers;
   needDraw := True;
   lastMinute := MinuteOf(Now);
 
-  TermInit;
+  if not TermInit then
+  begin
+    WriteLn(StdErr, 'mkspread: needs a terminal (standard input and output must be a console)');
+    Halt(1);
+  end;
+  InstallHangupHandlers;
   try
     if doKeyTest then
       RunKeyTest

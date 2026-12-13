@@ -24,6 +24,7 @@ The file layer is tested against real files: if a `private-samples/` folder
 formula re-encodes byte for byte and recalculates to the stored value, and
 round-trips the file.
 
+    git submodule update --init   once, after cloning: fetches mkrtl and mktui
     make          build to build/mkspread
     make install  install to /usr/local (PREFIX=, DESTDIR= work); make uninstall
     make demo     run with a sample sheet
@@ -33,5 +34,6 @@ round-trips the file.
 Layout: `src/` source units (UI-free core: `sheet`, `cellfmt`, `menutree`,
 `dates`, `formula`, `calc`, `editops`, `charsets`, `wk1`, `textimport`, `macro`, `dataops`, `cmddata`, `funclib` (with `fn_core`, `fn_time`, `fn_fin`), `u8edit`, `menudata`, `keys`, `session`, `commands`, `cmdsheet`, `cmdedit`, `cmdfile`,
 `controller`; terminal side:
-`ncw`, `terminal`, `view`, `keytest`), `tests/`, `docs/`, `build/` (output).
+`terminal`, `view`, `keytest`), `tests/`, `docs/`, `build/` (output), `mkrtl/` and `mktui/` (git
+submodules: the base units and the text UI library shared with the other mk programs).
 See `docs/keys.md` for key mapping.

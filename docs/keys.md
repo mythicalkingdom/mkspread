@@ -1,8 +1,9 @@
 # Key mapping
 
 Terminals cannot send every key a DOS keyboard could.  mkspread receives keys
-through ncurses (so `TERM` and terminfo apply) plus an extra table of common
-escape sequences in `src/keys.pas`.  Run `mkspread --keytest` to see exactly what
+through the mktui key parser (xterm, VT100, Linux console, rxvt and fixterms
+sequences, with Shift, Ctrl and Alt; no terminfo needed) and `src/terminal.pas`, which turns
+its events into the logical keys of `src/keys.pas`.  Run `mkspread --keytest` to see exactly what
 your terminal delivers.
 
 | Key | Meaning | Notes |

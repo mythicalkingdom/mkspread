@@ -14,18 +14,24 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>. }
 
-{ Thin terminal layer over ncurses: drawing primitives and logical-key input. }
+{ Thin terminal layer over mktui (screen of cells with a diffed render, key parser,
+  raw mode; Linux and Windows): drawing primitives and logical-key input.  The look is
+  the one this program always had: white on black, black on cyan for the bars, bold
+  yellow for messages, drawn with the palette colours of the terminal. }
 unit terminal;
 {$mode objfpc}{$H+}
 
 interface
 
+uses TuiKeys;
+
 type
   TAttr = (taNormal, taHi, taMsg);
 
-procedure TermInit;
+{ False when there is no terminal to draw on }
+function TermInit: Boolean;
 procedure TermDone;
-{ leave curses for a while (a shell, a command) and come back }
+{ leave the screen for a while (a shell, a command) and come back }
 procedure TermSuspend;
 procedure TermResume;
 function TermWidth: Integer;
@@ -38,102 +44,80 @@ procedure TermHideCursor;
 procedure TermRefresh;
 { Wait up to ms milliseconds (-1 = forever) for a key; kNone on timeout. }
 function TermReadKey(ms: Integer): Integer;
+{ the logical key (keys.pas) of a key event of the parser; kNone for keys the program has no use for }
+function KeyOfEvent(const e: TTuiKey): Integer;
 
 implementation
 
-uses ncw, keys, ctypes, SysUtils;
+uses keys, TuiCell, TuiScreen, TuiTerm, SysUtils;
+
+const
+  kmShiftBit = TuiKeys.kmShift;
 
 var
-  Colour: Boolean = False;
+  Scr: TTuiScreen = nil;
   CurX: Integer = 0;
   CurY: Integer = 0;
   CurOn: Boolean = False;
 
-procedure TermInit;
+function OpenScreen: Boolean;
 var
-  i: Integer;
-  e: TKeySeq;
+  c, r: Integer;
 begin
-  setlocale(LC_ALL, '');
-  initscr;
-  raw;
-  noecho;
-  nonl;
-  keypad(stdscr, True);
-  set_escdelay(40);          { long enough for slow SSH links, short enough to feel snappy }
-  curs_set(0);
-  Colour := has_colors;
-  if Colour then
-  begin
-    start_color;
-    init_pair(1, COLOR_WHITE, COLOR_BLACK);
-    init_pair(2, COLOR_BLACK, COLOR_CYAN);
-    init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-  end;
-  for i := 0 to MapCount - 1 do
-  begin
-    e := MapEntry(i);
-    define_key(PChar(e.Seq), e.Key - kSpecialBase + 2000);
-  end;
+  Result := False;
+  if not TuiTermSize(c, r) then begin c := 80; r := 25; end;
+  if Scr = nil then Scr := TTuiScreen.Create(c, r, TuiTermDepth)
+  else Scr.Resize(c, r);
+  Result := Scr.Open;
+end;
+
+function TermInit: Boolean;
+begin
+  Result := OpenScreen;
 end;
 
 procedure TermDone;
 begin
-  curs_set(1);
-  endwin;
+  if Scr <> nil then Scr.Close;
 end;
 
 procedure TermSuspend;
 begin
-  def_prog_mode;
-  curs_set(1);
-  endwin;
+  if Scr <> nil then Scr.Close;
 end;
 
 procedure TermResume;
 begin
-  reset_prog_mode;
-  clearok(stdscr, True);
-  wrefresh(stdscr);
+  if OpenScreen then
+  begin
+    Scr.Invalidate;
+    Scr.Clear;
+  end;
 end;
 
 function TermWidth: Integer;
 begin
-  Result := getmaxx(stdscr);
+  Result := Scr.Cols;
 end;
 
 function TermHeight: Integer;
 begin
-  Result := getmaxy(stdscr);
+  Result := Scr.Rows;
 end;
 
 procedure TermClear;
 begin
-  werase(stdscr);
-end;
-
-procedure SetAttr(a: TAttr);
-begin
-  if Colour then
-    case a of
-      taNormal: wattrset(stdscr, 1 shl 8);
-      taHi:     wattrset(stdscr, 2 shl 8);
-      taMsg:    wattrset(stdscr, (3 shl 8) or A_BOLD);
-    end
-  else
-    case a of
-      taNormal: wattrset(stdscr, A_NORMAL);
-      taHi:     wattrset(stdscr, A_REVERSE);
-      taMsg:    wattrset(stdscr, A_BOLD);
-    end;
+  Scr.Clear;
 end;
 
 procedure TermPut(x, y: Integer; a: TAttr; const s: string);
 begin
   if s = '' then exit;
-  SetAttr(a);
-  wmove(stdscr, y - 1, x - 1);
-  waddstr(stdscr, PChar(s));
+  case a of
+    taNormal: Scr.PutText(x - 1, y - 1, s, TuiIndex(7), TuiIndex(0), 0);
+    taHi:     Scr.PutText(x - 1, y - 1, s, TuiIndex(0), TuiIndex(6), 0);
+    taMsg:    Scr.PutText(x - 1, y - 1, s, TuiIndex(3), TuiIndex(0), cfBold);
+  end;
 end;
 
 procedure TermCursor(x, y: Integer);
@@ -150,71 +134,76 @@ end;
 
 procedure TermRefresh;
 begin
-  if CurOn then
-  begin
-    wmove(stdscr, CurY - 1, CurX - 1);
-    curs_set(1);
-  end
-  else
-    curs_set(0);
-  wrefresh(stdscr);
+  if CurOn then Scr.SetCursor(CurX - 1, CurY - 1, True)
+  else Scr.SetCursor(0, 0, False);
+  Scr.Flush;
 end;
 
-{ Special codes handed to define_key are offset so they never collide with
-  ncurses' own KEY_* values (all below 1000) or Unicode. }
-function FromDefined(code: Integer): Integer;
-begin
-  Result := code - 2000 + kSpecialBase;
-end;
+{ ------------------------------------------------------------------ keys }
 
-function TranslateCode(c: Integer): Integer;
+function KeyOfEvent(const e: TTuiKey): Integer;
+var
+  ch: Integer;
+  ctrl, alt, shift: Boolean;
 begin
-  case c of
-    KEY_UP: Result := kUp;
-    KEY_DOWN: Result := kDown;
-    KEY_LEFT: Result := kLeft;
-    KEY_RIGHT: Result := kRight;
-    KEY_HOME: Result := kHome;
-    KEY_END: Result := kEnd;
-    KEY_PPAGE: Result := kPgUp;
-    KEY_NPAGE: Result := kPgDn;
-    KEY_IC: Result := kIns;
-    KEY_DC: Result := kDel;
-    KEY_BTAB: Result := kShiftTab;
-    KEY_ENTER: Result := kEnter;
-    KEY_BACKSPACE: Result := kBackspace;
-    KEY_RESIZE: Result := kResize;
-    KEY_F0 + 1 .. KEY_F0 + 10: Result := kF1 + (c - KEY_F0 - 1);
-  else
-    if c >= 2000 then Result := FromDefined(c) else Result := kNone;
+  Result := kNone;
+  ctrl := (e.Mods and kmCtrl) <> 0;
+  alt := (e.Mods and kmAlt) <> 0;
+  shift := (e.Mods and kmShift) <> 0;
+  case e.Kind of
+    kkChar:
+      begin
+        ch := e.Ch;
+        if ctrl and not alt then
+        begin
+          { Ctrl-letter: 1..26 }
+          if (ch >= Ord('a')) and (ch <= Ord('z')) then exit(Canonical(ch - 96));
+          if (ch >= Ord('A')) and (ch <= Ord('Z')) then exit(Canonical(ch - 64));
+          exit(kNone);
+        end;
+        if alt then
+        begin
+          if (ch < 128) and (Chr(ch) in ['a'..'z', 'A'..'Z']) then exit(MakeAlt(Chr(ch)));
+          exit(kNone);
+        end;
+        Result := Canonical(ch);
+      end;
+    kkKey:
+      case e.Code of
+        TuiKeys.kUp:    if ctrl then Result := kCtrlUp else Result := keys.kUp;
+        TuiKeys.kDown:  if ctrl then Result := kCtrlDown else Result := keys.kDown;
+        TuiKeys.kLeft:  if ctrl then Result := kCtrlLeft else Result := keys.kLeft;
+        TuiKeys.kRight: if ctrl then Result := kCtrlRight else Result := keys.kRight;
+        TuiKeys.kHome:  if ctrl then Result := kCtrlHome else Result := keys.kHome;
+        TuiKeys.kEnd:   if ctrl then Result := kCtrlEnd else Result := keys.kEnd;
+        TuiKeys.kPgUp:  if ctrl then Result := kCtrlPgUp else Result := keys.kPgUp;
+        TuiKeys.kPgDn:  if ctrl then Result := kCtrlPgDn else Result := keys.kPgDn;
+        TuiKeys.kIns:   Result := keys.kIns;
+        TuiKeys.kDel:   Result := keys.kDel;
+        TuiKeys.kBack:  Result := keys.kBackspace;
+        TuiKeys.kEnter: Result := keys.kEnter;
+        TuiKeys.kTab:   if shift then Result := keys.kShiftTab else Result := keys.kTab;
+        TuiKeys.kEsc:   Result := keys.kEsc;
+        TuiKeys.kF1..TuiKeys.kF10:
+          if alt then Result := kAltF1 + (e.Code - TuiKeys.kF1)
+          else if not ctrl then Result := keys.kF1 + (e.Code - TuiKeys.kF1);
+      end;
+    kkResize: Result := keys.kResize;
   end;
 end;
 
 function TermReadKey(ms: Integer): Integer;
 var
-  ch: cuint;
-  r: cint;
-  k: Integer;
+  e: TTuiKey;
+  c, r: Integer;
 begin
-  wtimeout(stdscr, ms);
-  ch := 0;
-  r := wget_wch(stdscr, ch);
-  if r = ERR then exit(kNone);
-  if r = KEY_CODE_YES then exit(TranslateCode(ch));
-  k := ch;
-  if k = 127 then k := kBackspace;
-  if k = kEsc then
+  Result := kNone;
+  if not TuiReadKey(e, ms) then exit;
+  if e.Kind = kkResize then
   begin
-    { ESC immediately followed by a character is Alt-<character>. }
-    wtimeout(stdscr, 0);
-    r := wget_wch(stdscr, ch);
-    if (r <> ERR) and (r <> KEY_CODE_YES) and (ch < 127) and (Chr(ch) in ['a'..'z', 'A'..'Z']) then
-      exit(MakeAlt(Chr(ch)));
-    if (r <> ERR) and (r <> KEY_CODE_YES) then
-      unget_wch(ch);       { Esc followed by something else: give the char back }
-    exit(kEsc);
+    if TuiTermSize(c, r) then Scr.Resize(c, r);
   end;
-  Result := Canonical(k);
+  Result := KeyOfEvent(e);
 end;
 
 end.
