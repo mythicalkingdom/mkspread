@@ -3,7 +3,7 @@
 program test_core;
 {$mode objfpc}{$H+}
 
-uses SysUtils, Classes, Math, fn_time, macro, cmdfile, dataops, keys, editops, charsets, wk1, textimport, formula, sheet, cellfmt, dates, menutree, menudata, session, commands, controller, helpdata, refedit, printing, cmdprint, config, recovery, version, defaults, localenum;
+uses SysUtils, Classes, Math, fn_time, macro, cmdfile, dataops, keys, editops, charsets, wk1, textimport, formula, sheet, cellfmt, dates, menutree, menudata, session, commands, controller, helpdata, refedit, printing, cmdprint, config, recovery, version, defaults, localenum, terminal;
 
 var
   Fails, Total: Integer;
@@ -3342,6 +3342,16 @@ begin
   DefaultConfig(cfg2);
   CheckStr(ParseConfig(FormatConfig(cfg), cfg2), '', 'print-command is written and read');
   CheckStr(cfg2.PrintCommand, 'lpr -P office', 'the print command');
+  TermSetColourMode(2);
+  Check(TermIsMono, 'colour = no: reverse video');
+  TermSetColourMode(1);
+  Check(not TermIsMono, 'colour = yes');
+  TermSetColourMode(0);
+  DefaultConfig(cfg2);
+  CheckStr(ParseConfig('colour = no'#10, cfg2), '', 'the colour setting');
+  CheckInt(cfg2.ColourMode, 2, 'colour = no is mode 2');
+  CheckStr(ParseConfig('colour = auto'#10, cfg2), '', 'auto');
+  CheckInt(cfg2.ColourMode, 0, 'auto is mode 0');
   Check(Pos('mkspread', StateDir) > 0, 'the state folder is named after the program');
 
   { the menu }

@@ -383,6 +383,19 @@ check(s.line(6).rstrip().endswith('10'), 'the formula was entered (+$A$1*2 = 10)
 quit(s)
 s.close()
 
+# ---- a terminal without colours: reverse video ----
+clean_state()
+s = Session([BIN], 25, 80, term='vt100')
+check(s.screen.colours == 0, 'no colour codes on a vt100', str(s.screen.colours))
+check(s.screen.cyan(3) == '#' * 80, 'the column letters are in reverse video', s.screen.cyan(3))
+s.send('/qy', 0.3)
+s.close()
+clean_state()
+s = Session([BIN], 25, 80)
+check(s.screen.colours > 0, 'colours on xterm', str(s.screen.colours))
+s.send('/qy', 0.3)
+s.close()
+
 # ---- /System ----
 os.environ['SHELL'] = '/bin/sh'
 marker = os.path.join(STATE, 'sys_marker')

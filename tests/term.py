@@ -19,6 +19,7 @@ class Screen:
         self.at = [[0] * self.cols for _ in range(self.rows)]   # 0 normal, 1 cyan background
         self.x = self.y = 0
         self.cur = 0
+        self.colours = 0          # colour codes (30..47) that were used
         self.last = ' '
 
     def put(self, c):
@@ -97,6 +98,8 @@ class Screen:
             row = self.ch[self.y]; row[self.x:self.x] = [' '] * n; del row[self.cols:]
         elif f == 'm':
             for v in (a or [0]):
+                if 30 <= v <= 47:
+                    self.colours += 1
                 if v == 0 or v == 49 or (40 <= v <= 45) or v == 47 or v == 40:
                     self.cur = 0
                 elif v == 7 or v == 46:

@@ -8,8 +8,9 @@ Status: **0.10**.  Working: formulas and the `@function` library, editing
 commands, range names, titles, windows, worksheet files (`.WK1`, `.WKS`, text
 import), macros with recording and step mode, the `/Data` commands, `/Print`
 (to a file or through `lp`), context help (F1), F4 and pointing in formulas,
-recovery file and autosave (`docs/config.md`).  Not yet: `.XLS`, graphs (by design).  A 64-bit Windows build compiles and links
-(`make wincheck`, see the Makefile) but has not been run on Windows.  Behaviour not yet verified
+recovery file and autosave (`docs/config.md`).  Not yet: `.XLS`, graphs (by design).  Packages: `make deb` and
+`make deb-arm64` (Debian, amd64 and aarch64), `make installer` (Windows, Inno Setup under wine); see
+`docs/packaging.md`.  The Windows and aarch64 builds compile and link but have not been run on real hardware.  Behaviour not yet verified
 against the original is listed in `docs/compat-notes.md`; sources are in
 `docs/SOURCES.md`.
 

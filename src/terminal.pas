@@ -31,6 +31,9 @@ type
 { False when there is no terminal to draw on }
 function TermInit: Boolean;
 procedure TermDone;
+{ colour: 0 decide from the terminal (NO_COLOR, TERM), 1 always colours, 2 never: reverse video and bold }
+procedure TermSetColourMode(mode: Integer);
+function TermIsMono: Boolean;
 { leave the screen for a while (a shell, a command) and come back }
 procedure TermSuspend;
 procedure TermResume;
@@ -56,9 +59,38 @@ const
 
 var
   Scr: TTuiScreen = nil;
+  ColourMode: Integer = 0;
   CurX: Integer = 0;
   CurY: Integer = 0;
   CurOn: Boolean = False;
+  Mono: Boolean = False;
+
+{ a terminal without colours: NO_COLOR is set, or TERM names one of the mono terminals }
+function TermIsMono: Boolean;
+var
+  t: string;
+  i: Integer;
+const
+  Mono: array[0..8] of string = ('dumb', 'vt100', 'vt102', 'vt52', 'vt220-nam', 'ansi-mono', 'tvi', 'wyse', 'adm');
+begin
+  case ColourMode of
+    1: exit(False);
+    2: exit(True);
+  end;
+  if GetEnvironmentVariable('NO_COLOR') <> '' then exit(True);
+  t := LowerCase(GetEnvironmentVariable('TERM'));
+  if (t = '') or (Pos('mono', t) > 0) then exit(t <> '');
+  for i := 0 to High(Mono) do
+    if (t = Mono[i]) or ((Mono[i] = 'tvi') and (Copy(t, 1, 3) = 'tvi')) or
+       ((Mono[i] = 'wyse') and (Copy(t, 1, 4) = 'wyse')) or ((Mono[i] = 'adm') and (Copy(t, 1, 3) = 'adm')) then
+      exit(True);
+  Result := False;
+end;
+
+procedure TermSetColourMode(mode: Integer);
+begin
+  ColourMode := mode;
+end;
 
 function OpenScreen: Boolean;
 var
@@ -73,6 +105,7 @@ end;
 
 function TermInit: Boolean;
 begin
+  Mono := TermIsMono;
   Result := OpenScreen;
 end;
 
@@ -113,6 +146,16 @@ end;
 procedure TermPut(x, y: Integer; a: TAttr; const s: string);
 begin
   if s = '' then exit;
+  if Mono then
+  begin
+    { no colours: plain, reverse video for the bars, bold for messages }
+    case a of
+      taNormal: Scr.PutText(x - 1, y - 1, s, 0, 0, 0);
+      taHi:     Scr.PutText(x - 1, y - 1, s, 0, 0, cfReverse);
+      taMsg:    Scr.PutText(x - 1, y - 1, s, 0, 0, cfBold);
+    end;
+    exit;
+  end;
   case a of
     taNormal: Scr.PutText(x - 1, y - 1, s, TuiIndex(7), TuiIndex(0), 0);
     taHi:     Scr.PutText(x - 1, y - 1, s, TuiIndex(0), TuiIndex(6), 0);

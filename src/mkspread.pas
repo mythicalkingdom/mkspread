@@ -98,7 +98,7 @@ begin
 {$ENDIF}
 end;
 
-{ /System and {SYSTEM}: the screen is given back to the terminal while a shell or a command runs }
+{ /System and the SYSTEM macro command: the screen is given back to the terminal while a shell or a command runs }
 procedure RunSystem;
 begin
   S.SystemPending := False;
@@ -218,6 +218,7 @@ begin
   needDraw := True;
   lastMinute := MinuteOf(Now);
 
+  TermSetColourMode(cfg.ColourMode);
   if not TermInit then
   begin
     WriteLn(StdErr, 'mkspread: needs a terminal (standard input and output must be a console)');

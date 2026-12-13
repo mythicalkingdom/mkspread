@@ -9,6 +9,7 @@
 | `autosave` | save the worksheet to its file every N minutes when it has changed (0 = off) | 0 |
 | `recovery` | write the recovery copy every N seconds when there are changes (0 = off) | 30 |
 | `expand` | use the whole terminal instead of 80x25 | no |
+| `colour` | `auto` (no colours when `NO_COLOR` is set or `TERM` is a mono terminal such as vt100), `yes` or `no` (reverse video and bold only) | auto |
 
 `--autosave=N` and `--expand` on the command line override the file.
 

@@ -13,6 +13,7 @@ type
     AutosaveMinutes: Integer;      { 0 = off: save the worksheet to its file this often }
     RecoverySeconds: Integer;      { 0 = off: write the recovery file this often when there are changes }
     Expand: Boolean;               { use the whole terminal }
+    ColourMode: Integer;           { 0 auto, 1 colours, 2 none (reverse video) }
     { /Worksheet Global Default }
     PrintInterface: Integer;       { 1..8, kept for compatibility }
     AutoLF, PrintWait: Boolean;
@@ -93,6 +94,7 @@ begin
   cfg.AutosaveMinutes := 0;
   cfg.RecoverySeconds := 30;
   cfg.Expand := False;
+  cfg.ColourMode := 0;
   cfg.PrintInterface := 1;
   cfg.AutoLF := False;
   cfg.PrintWait := False;
@@ -245,6 +247,12 @@ begin
         if YesNo(val, b) then cfg.Expand := b
         else Result := Result + Format('line %d: expand is yes or no', [i + 1]) + LineEnding;
       end
+      else if key = 'colour' then
+      begin
+        if LowerCase(val) = 'auto' then cfg.ColourMode := 0
+        else if YesNo(val, b) then cfg.ColourMode := 2 - Ord(b)
+        else Result := Result + Format('line %d: colour is auto, yes or no', [i + 1]) + LineEnding;
+      end
       else if not ParseDefaultsKey(key, val, cfg) then
         Result := Result + Format('line %d: bad or unknown setting %s', [i + 1, key]) + LineEnding;
     end;
@@ -280,6 +288,7 @@ end;
 function FormatConfig(const cfg: TConfig): string;
 const
   Clocks: array[0..2] of string = ('standard', 'international', 'none');
+  Colours: array[0..2] of string = ('auto', 'yes', 'no');
 var
   pos: string;
 begin
@@ -290,6 +299,7 @@ begin
     'autosave = ' + IntToStr(cfg.AutosaveMinutes) + LineEnding +
     'recovery = ' + IntToStr(cfg.RecoverySeconds) + LineEnding +
     'expand = ' + YN(cfg.Expand) + LineEnding +
+    'colour = ' + Colours[cfg.ColourMode] + LineEnding +
     'directory = ' + cfg.Directory + LineEnding +
     'print-interface = ' + IntToStr(cfg.PrintInterface) + LineEnding +
     'print-autolf = ' + YN(cfg.AutoLF) + LineEnding +
