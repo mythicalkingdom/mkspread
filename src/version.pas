@@ -6,7 +6,8 @@ unit version;
 interface
 
 const
-  ProgramName = 'mkspread';
+  ProgramName = 'mkspread';       { the project }
+  ExeName = 'mkspreadt';          { the text mode program }
   ProgramVersion = '0.10.1';
 
 { the text printed by --version }
@@ -16,7 +17,7 @@ implementation
 
 function VersionText: string;
 begin
-  Result := ProgramName + ' ' + ProgramVersion + LineEnding +
+  Result := ExeName + ' ' + ProgramVersion + LineEnding +
     'Copyright (C) 2026 The mkspread authors' + LineEnding +
     'License GPLv3+: GNU GPL version 3 or later <https://www.gnu.org/licenses/gpl-3.0.html>' + LineEnding +
     'This is free software: you are free to change and redistribute it.' + LineEnding +

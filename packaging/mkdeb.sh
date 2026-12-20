@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds build/mkspread_<version>_<arch>.deb from the program in build/ (make deb builds it first).
+# Builds build/mkspread_<version>_<arch>.deb from the program in build/ (make deb builds it first; the program is mkspreadt).
 #
-#   packaging/mkdeb.sh                       the amd64 (or whatever this machine is) package from build/mkspread
-#   ARCH=arm64 packaging/mkdeb.sh            the arm64 package from build/arm64/mkspread (make arm64; make deb-arm64 does both)
+#   packaging/mkdeb.sh                       the amd64 (or whatever this machine is) package from build/mkspreadt
+#   ARCH=arm64 packaging/mkdeb.sh            the arm64 package from build/arm64/mkspreadt (make arm64; make deb-arm64 does both)
 #   VERSION=1.0 packaging/mkdeb.sh           another version (default: ProgramVersion in src/version.pas)
 #   DEB_MAINTAINER="Name <mail>" ...         another maintainer line
 #
@@ -12,7 +12,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 ARCH=${ARCH:-$(dpkg --print-architecture)}
-if [ "$ARCH" = arm64 ]; then BIN=build/arm64/mkspread; STRIP=aarch64-linux-gnu-strip; else BIN=build/mkspread; STRIP=strip; fi
+if [ "$ARCH" = arm64 ]; then BIN=build/arm64/mkspreadt; STRIP=aarch64-linux-gnu-strip; else BIN=build/mkspreadt; STRIP=strip; fi
 VERSION=${VERSION:-$(sed -n "s/^ *ProgramVersion = '\(.*\)';/\1/p" src/version.pas | head -1)}
 [ -n "$VERSION" ] || { echo "mkdeb: no version in src/version.pas" >&2; exit 1; }
 [ -x "$BIN" ] || { echo "mkdeb: $BIN is not there: run make (make arm64 for ARCH=arm64)" >&2; exit 1; }
@@ -25,8 +25,8 @@ rm -rf "$STAGE"
 make -s install-files BIN="$BIN" DESTDIR="$STAGE" PREFIX=/usr > /dev/null
 DOC="$STAGE/usr/share/doc/mkspread"
 # no debug symbols; the manual page compressed; the licence as Debian wants it
-$STRIP --strip-unneeded "$STAGE/usr/bin/mkspread" 2>/dev/null || true
-gzip -9n "$STAGE/usr/share/man/man1/mkspread.1"
+$STRIP --strip-unneeded "$STAGE/usr/bin/mkspreadt" 2>/dev/null || true
+gzip -9n "$STAGE/usr/share/man/man1/mkspreadt.1"
 rm -f "$DOC/COPYING"
 cat > "$DOC/copyright" <<'EOT'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
@@ -53,8 +53,8 @@ EOT
 # FPC programs are static and not position independent
 mkdir -p "$STAGE/usr/share/lintian/overrides"
 cat > "$STAGE/usr/share/lintian/overrides/mkspread" <<'EOT'
-mkspread: statically-linked-binary [usr/bin/mkspread]
-mkspread: hardening-no-pie [usr/bin/mkspread]
+mkspread: statically-linked-binary [usr/bin/mkspreadt]
+mkspread: hardening-no-pie [usr/bin/mkspreadt]
 EOT
 SIZE=$(du -sk "$STAGE" | cut -f1)
 mkdir -p "$STAGE/DEBIAN"

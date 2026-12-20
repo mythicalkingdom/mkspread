@@ -313,7 +313,7 @@ begin
   TermHideCursor;
   if (w < MinW) or (h < MinH) then
   begin
-    TermPut(1, 1, taNormal, Format('Terminal too small (%dx%d): mkspread needs at least 80x25.', [w, h]));
+    TermPut(1, 1, taNormal, Format('Terminal too small (%dx%d): mkspreadt needs at least 80x25.', [w, h]));
     TermRefresh;
     exit;
   end;

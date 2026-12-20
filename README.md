@@ -1,7 +1,8 @@
 # mkspread
 
 A terminal spreadsheet for people who know the classic DOS spreadsheets:
-same screen layout, same `/` menu, same keystrokes.  Reads and writes
+same screen layout, same `/` menu, same keystrokes.  The text mode program is
+`mkspreadt`.  Reads and writes
 `.WK1` / `.WKS` files.  GPL-3.0-or-later.
 
 ![The worksheet screen](docs/images/worksheet.png)
@@ -35,11 +36,11 @@ formula re-encodes byte for byte and recalculates to the stored value, and
 round-trips the file.
 
     git submodule update --init   once, after cloning: fetches mkrtl and mktui
-    make          build to build/mkspread
+    make          build to build/mkspreadt
     make install  install to /usr/local (PREFIX=, DESTDIR= work); make uninstall
     make demo     run with a sample sheet
     make test     unit tests + end-to-end screen tests
-    ./build/mkspread --help
+    ./build/mkspreadt --help
 
 Layout: `src/` source units (UI-free core: `sheet`, `cellfmt`, `menutree`,
 `dates`, `formula`, `calc`, `editops`, `charsets`, `wk1`, `textimport`, `macro`, `dataops`, `cmddata`, `funclib` (with `fn_core`, `fn_time`, `fn_fin`), `u8edit`, `menudata`, `keys`, `session`, `commands`, `cmdsheet`, `cmdedit`, `cmdfile`,

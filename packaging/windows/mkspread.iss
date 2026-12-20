@@ -1,5 +1,5 @@
 ; Inno Setup script for mkspread (Windows, 64 bit).  Built by tools/mkwininstall.sh (wine on Linux) or with
-;   iscc /DSrc=<project folder> /DBin=<folder of mkspread.exe> /DVersion=<version> /DOutDirX=<output folder> packaging\windows\mkspread.iss
+;   iscc /DSrc=<project folder> /DBin=<folder of mkspreadt.exe> /DVersion=<version> /DOutDirX=<output folder> packaging\windows\mkspread.iss
 ; mkspread is a console program: the start menu entry opens it in a console window.
 
 #ifndef Version
@@ -31,7 +31,7 @@ DisableProgramGroupPage=yes
 LicenseFile={#Src}\COPYING
 OutputDir={#OutDirX}
 OutputBaseFilename=mkspread-{#Version}-setup
-UninstallDisplayIcon={app}\mkspread.exe
+UninstallDisplayIcon={app}\mkspreadt.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -52,24 +52,24 @@ Name: "assoc"; Description: "Open .&WK1 and .WKS worksheets with mkspread"; Flag
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; Flags: unchecked
 
 [Files]
-Source: "{#Bin}\mkspread.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Bin}\mkspreadt.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\COPYING"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Src}\docs\*.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\mkspread"; Filename: "{app}\mkspread.exe"; WorkingDir: "{userdocs}"
-Name: "{autodesktop}\mkspread"; Filename: "{app}\mkspread.exe"; WorkingDir: "{userdocs}"; Tasks: desktopicon
+Name: "{autoprograms}\mkspread"; Filename: "{app}\mkspreadt.exe"; WorkingDir: "{userdocs}"
+Name: "{autodesktop}\mkspread"; Filename: "{app}\mkspreadt.exe"; WorkingDir: "{userdocs}"; Tasks: desktopicon
 
 [Registry]
 Root: HKA; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Tasks: addtopath; Check: NeedsAddPath('{app}')
 Root: HKA; Subkey: "Software\Classes\.wk1"; ValueType: string; ValueName: ""; ValueData: "mkspread.worksheet"; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\.wks"; ValueType: string; ValueName: ""; ValueData: "mkspread.worksheet"; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Classes\mkspread.worksheet"; ValueType: string; ValueName: ""; ValueData: "Worksheet"; Flags: uninsdeletekey; Tasks: assoc
-Root: HKA; Subkey: "Software\Classes\mkspread.worksheet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\mkspread.exe"" ""%1"""; Tasks: assoc
+Root: HKA; Subkey: "Software\Classes\mkspread.worksheet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\mkspreadt.exe"" ""%1"""; Tasks: assoc
 
 [Run]
-Filename: "{app}\mkspread.exe"; Parameters: "--demo"; Description: "Start mkspread with the sample worksheet"; Flags: nowait postinstall skipifsilent unchecked
+Filename: "{app}\mkspreadt.exe"; Parameters: "--demo"; Description: "Start mkspread with the sample worksheet"; Flags: nowait postinstall skipifsilent unchecked
 
 [Code]
 { the folder is not in the PATH yet }

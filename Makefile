@@ -8,10 +8,10 @@ ifeq ($(wildcard $(MKRTL)/MKB.Def),)
 $(error mkrtl and mktui are git submodules: run 'git submodule update --init')
 endif
 
-all: build/mkspread
+all: build/mkspreadt
 
-build/mkspread: $(SRCS)
-	$(FPC) $(FLAGS) src/mkspread.pas
+build/mkspreadt: $(SRCS)
+	$(FPC) $(FLAGS) src/mkspreadt.pas
 
 build/test_core: $(SRCS) tests/test_core.pas
 	$(FPC) $(FLAGS) tests/test_core.pas
@@ -42,10 +42,10 @@ macrosheet: build/make_macrosheet
 	./build/make_macrosheet private-samples/MACROS.WK1
 
 run: all
-	./build/mkspread
+	./build/mkspreadt
 
 demo: all
-	./build/mkspread --demo
+	./build/mkspreadt --demo
 
 test: build/test_core build/test_samples all
 	./build/test_core
@@ -56,7 +56,7 @@ test: build/test_core build/test_samples all
 # (needs the aarch64 cross compiler, see mkrtl/tools/arm64-toolchain.sh); run the programs on an ARM machine
 arm64:
 	mkdir -p build/arm64/o
-	$(MKRTL)/../tools/arm64-fpc.sh -Mobjfpc -Sh -Fusrc -Fu$(MKTUI) -Fi$(MKTUI) -FEbuild/arm64 -FUbuild/arm64/o src/mkspread.pas
+	$(MKRTL)/../tools/arm64-fpc.sh -Mobjfpc -Sh -Fusrc -Fu$(MKTUI) -Fi$(MKTUI) -FEbuild/arm64 -FUbuild/arm64/o src/mkspreadt.pas
 
 # Debian packages: build/mkspread_<version>_amd64.deb and _arm64.deb
 deb: all
@@ -73,10 +73,10 @@ installer:
 # (the win64 units of the run-time library) and the win64 FPC packages in MK_WIN64_PACKAGES
 wincheck:
 	mkdir -p build/win
-	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspread.pas
+	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspreadt.pas
 
 clean:
-	rm -f build/*
+	rm -rf build/*
 	touch build/.gitkeep
 
 PREFIX  ?= /usr/local
@@ -84,19 +84,19 @@ BINDIR  ?= $(PREFIX)/bin
 MANDIR  ?= $(PREFIX)/share/man
 DOCDIR  ?= $(PREFIX)/share/doc/mkspread
 
-BIN ?= build/mkspread
+BIN ?= build/mkspreadt
 
 install: all install-files
 
-# only the copying (the packaging scripts use it with BIN=build/arm64/mkspread)
+# only the copying (the packaging scripts use it with BIN=build/arm64/mkspreadt)
 install-files:
 	install -d $(DESTDIR)$(BINDIR) $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(DOCDIR)
-	install -m 755 $(BIN) $(DESTDIR)$(BINDIR)/mkspread
-	install -m 644 docs/mkspread.1 $(DESTDIR)$(MANDIR)/man1/mkspread.1
+	install -m 755 $(BIN) $(DESTDIR)$(BINDIR)/mkspreadt
+	install -m 644 docs/mkspreadt.1 $(DESTDIR)$(MANDIR)/man1/mkspreadt.1
 	install -m 644 README.md COPYING docs/*.md $(DESTDIR)$(DOCDIR)/
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/mkspread $(DESTDIR)$(MANDIR)/man1/mkspread.1
+	rm -f $(DESTDIR)$(BINDIR)/mkspreadt $(DESTDIR)$(MANDIR)/man1/mkspreadt.1
 	rm -rf $(DESTDIR)$(DOCDIR)
 
 .PHONY: all run demo test testsheet macrosheet datasheet printsheet clean install install-files uninstall arm64 deb deb-arm64 installer wincheck
