@@ -26,7 +26,7 @@ procedure LoadDemo(S: TSession);
 
 implementation
 
-uses sheet;
+uses uSheet;
 
 procedure LoadDemo(S: TSession);
   procedure L(r, c: Integer; const txt: string);

@@ -32,7 +32,7 @@ type
 
 implementation
 
-uses terminal, sheet, cellfmt, menutree, u8edit, helpdata, localenum, dates, DateUtils, Classes, SysUtils;
+uses terminal, uSheet, uCellFmt, menutree, u8edit, helpdata, uLocaleNum, uDates, DateUtils, Classes, SysUtils;
 
 const
   MinW = 80;

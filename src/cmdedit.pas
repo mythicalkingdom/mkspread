@@ -27,7 +27,7 @@ procedure RegisterEditCommands(C: TCommands);
 
 implementation
 
-uses SysUtils, Classes, session, sheet, editops, formula, cellfmt;
+uses SysUtils, Classes, session, uSheet, uEditOps, uFormula, uCellFmt;
 
 { ---------------------------------------------------------------- copy family }
 

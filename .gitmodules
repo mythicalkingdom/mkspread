@@ -4,3 +4,6 @@
 [submodule "mktui"]
 	path = mktui
 	url = https://github.com/mythicalkingdom/mktui.git
+[submodule "mksheet"]
+	path = mksheet
+	url = /home/mmay/mksheet

@@ -18,7 +18,7 @@ function DefaultsStatus(const cfg: TConfig): string;
 
 implementation
 
-uses SysUtils, dates, printing;
+uses SysUtils, uDates, uPrinting;
 
 procedure ApplyConfig(const cfg: TConfig);
 var

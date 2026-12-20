@@ -31,7 +31,7 @@ procedure RunLastTable(S: TSession);
 
 implementation
 
-uses SysUtils, Classes, sheet, formula, cellfmt, dataops, editops;
+uses SysUtils, Classes, uSheet, uFormula, uCellFmt, uDataOps, uEditOps;
 
 procedure Report(S: TSession; const msg: string);
 begin

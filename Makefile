@@ -1,11 +1,15 @@
 FPC   = fpc
 MKRTL = mkrtl/src
 MKTUI = mktui/src
-FLAGS = -Mobjfpc -Sh -O2 -Fusrc -Fu$(MKRTL) -Fu$(MKTUI) -Fi$(MKRTL) -Fi$(MKTUI) -FEbuild -FUbuild
-SRCS  = $(wildcard src/*.pas) $(wildcard $(MKRTL)/*.pas) $(wildcard $(MKTUI)/*.pas)
+MKSHEET = mksheet/src
+FLAGS = -Mobjfpc -Sh -O2 -Fusrc -Fu$(MKRTL) -Fu$(MKTUI) -Fu$(MKSHEET) -Fi$(MKRTL) -Fi$(MKTUI) -FEbuild -FUbuild
+SRCS  = $(wildcard src/*.pas) $(wildcard $(MKRTL)/*.pas) $(wildcard $(MKTUI)/*.pas) $(wildcard $(MKSHEET)/*.pas)
 
 ifeq ($(wildcard $(MKRTL)/MKB.Def),)
-$(error mkrtl and mktui are git submodules: run 'git submodule update --init')
+$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init')
+endif
+ifeq ($(wildcard $(MKSHEET)/uSheet.pas),)
+$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init')
 endif
 
 all: build/mkspreadt
@@ -15,9 +19,6 @@ build/mkspreadt: $(SRCS)
 
 build/test_core: $(SRCS) tests/test_core.pas
 	$(FPC) $(FLAGS) tests/test_core.pas
-
-build/test_samples: $(SRCS) tests/test_samples.pas
-	$(FPC) $(FLAGS) tests/test_samples.pas
 
 build/make_testsheet: $(SRCS) tests/make_testsheet.pas
 	$(FPC) $(FLAGS) tests/make_testsheet.pas
@@ -47,16 +48,17 @@ run: all
 demo: all
 	./build/mkspreadt --demo
 
-test: build/test_core build/test_samples all
+# the spreadsheet layer has its own tests (and the corpus of real .WK1 files in private-samples/)
+test: build/test_core all
+	$(MAKE) -C mksheet test SAMPLES=$(abspath private-samples)
 	./build/test_core
-	./build/test_samples
 	python3 tests/ui_test.py
 
 # 64-bit ARM Linux (Raspberry Pi, ARM servers): cross-compiled and linked with mkrtl's toolchain script
 # (needs the aarch64 cross compiler, see mkrtl/tools/arm64-toolchain.sh); run the programs on an ARM machine
 arm64:
 	mkdir -p build/arm64/o
-	$(MKRTL)/../tools/arm64-fpc.sh -Mobjfpc -Sh -Fusrc -Fu$(MKTUI) -Fi$(MKTUI) -FEbuild/arm64 -FUbuild/arm64/o src/mkspreadt.pas
+	$(MKRTL)/../tools/arm64-fpc.sh -Mobjfpc -Sh -Fusrc -Fu$(MKTUI) -Fu$(MKSHEET) -Fi$(MKTUI) -FEbuild/arm64 -FUbuild/arm64/o src/mkspreadt.pas
 
 # Debian packages: build/mkspread_<version>_amd64.deb and _arm64.deb
 deb: all
@@ -73,7 +75,7 @@ installer:
 # (the win64 units of the run-time library) and the win64 FPC packages in MK_WIN64_PACKAGES
 wincheck:
 	mkdir -p build/win
-	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspreadt.pas
+	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fu$(MKSHEET) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspreadt.pas
 
 clean:
 	rm -rf build/*

@@ -13,7 +13,7 @@
 program make_testsheet;
 {$mode objfpc}{$H+}
 
-uses SysUtils, Classes, sheet, formula, cellfmt, session, wk1, fn_time;
+uses SysUtils, Classes, uSheet, uFormula, uCellFmt, session, uWk1, uFnTime;
 
 var
   S: TSession;
@@ -341,7 +341,7 @@ begin
     WriteLn('usage: make_testsheet output.wk1 [section 1..9]');
     Halt(2);
   end;
-  fn_time.ClockNow := @FixedClock;
+  uFnTime.ClockNow := @FixedClock;
   Only := 0;
   if ParamCount >= 2 then Only := StrToIntDef(ParamStr(2), 0);
   S := TSession.Create;

@@ -35,16 +35,15 @@ The file layer is tested against real files: if a `private-samples/` folder
 formula re-encodes byte for byte and recalculates to the stored value, and
 round-trips the file.
 
-    git submodule update --init   once, after cloning: fetches mkrtl and mktui
+    git submodule update --init   once, after cloning: fetches mkrtl, mktui and mksheet
     make          build to build/mkspreadt
     make install  install to /usr/local (PREFIX=, DESTDIR= work); make uninstall
     make demo     run with a sample sheet
     make test     unit tests + end-to-end screen tests
     ./build/mkspreadt --help
 
-Layout: `src/` source units (UI-free core: `sheet`, `cellfmt`, `menutree`,
-`dates`, `formula`, `calc`, `editops`, `charsets`, `wk1`, `textimport`, `macro`, `dataops`, `cmddata`, `funclib` (with `fn_core`, `fn_time`, `fn_fin`), `u8edit`, `menudata`, `keys`, `session`, `commands`, `cmdsheet`, `cmdedit`, `cmdfile`,
-`controller`; terminal side:
-`terminal`, `view`, `keytest`), `tests/`, `docs/`, `build/` (output), `mkrtl/` and `mktui/` (git
-submodules: the base units and the text UI library shared with the other mk programs).
-See `docs/keys.md` for key mapping.
+Layout: `src/` the units of the terminal program (`session`, `controller`, `view`, `terminal`, `macro`, the menus and
+the `cmd*` commands, `config`, `recovery`, ...), `tests/`, `docs/`, `packaging/`, `tools/`, `build/` (output), and three git
+submodules: `mksheet/` (the spreadsheet engine: sheet, formulas, calculation, formats, @functions, /Data operations, WK1,
+text import, print pages; shared with the GUI program mkcalc), `mkrtl/` (operating system layer) and `mktui/` (the text UI
+library).  See `docs/keys.md` for key mapping.

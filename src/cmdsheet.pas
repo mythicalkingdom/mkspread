@@ -26,7 +26,7 @@ procedure RegisterSheetCommands(C: TCommands);
 
 implementation
 
-uses SysUtils, Classes, session, sheet;
+uses SysUtils, Classes, session, uSheet;
 
 const
   MaxRangeCells = 300000;

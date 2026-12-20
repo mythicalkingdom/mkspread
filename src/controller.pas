@@ -20,7 +20,7 @@ unit controller;
 
 interface
 
-uses session, commands, sheet;
+uses session, commands, uSheet;
 
 type
   TController = class
@@ -69,7 +69,7 @@ type
 
 implementation
 
-uses keys, cellfmt, formula, localenum, dates, menutree, u8edit, cmdfile, cmddata, cmdprint, cmddefault, helpdata, refedit, Classes, Math, SysUtils;
+uses keys, uCellFmt, uFormula, uLocaleNum, uDates, menutree, u8edit, cmdfile, cmddata, cmdprint, cmddefault, helpdata, uRefEdit, Classes, Math, SysUtils;
 
 { Alt-F3 picked a range name: start it as a macro }
 procedure RunNameChosen(S: TSession; const path: string);

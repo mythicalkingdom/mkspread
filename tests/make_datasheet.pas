@@ -18,7 +18,7 @@
 program make_datasheet;
 {$mode objfpc}{$H+}
 
-uses SysUtils, Classes, sheet, formula, cellfmt, session, commands, controller, macro, wk1;
+uses SysUtils, Classes, uSheet, uFormula, uCellFmt, session, commands, controller, macro, uWk1;
 
 type
   TTest = record

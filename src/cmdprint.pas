@@ -37,7 +37,7 @@ function PrintReturnPath(const path: string): string;
 
 implementation
 
-uses SysUtils, Classes, MKRun, MKPlat, sheet, editops, printing;
+uses SysUtils, Classes, MKRun, MKPlat, uSheet, uEditOps, uPrinting;
 
 { ---------------------------------------------------------------- output }
 

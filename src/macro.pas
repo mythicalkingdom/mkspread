@@ -34,7 +34,7 @@ unit macro;
 
 interface
 
-uses Classes, SysUtils, sheet, formula, session, controller;
+uses Classes, SysUtils, uSheet, uFormula, session, controller;
 
 type
   TWait = (wNone, wQuestion, wPrompt, wMenu, wGet);
@@ -106,7 +106,7 @@ type
 
 implementation
 
-uses keys, cellfmt, calc, u8edit, charsets;
+uses keys, uCellFmt, uCalc, u8edit, uCharsets;
 
 var
   Current: TMacro;          { the macro whose prompt callbacks are pending }

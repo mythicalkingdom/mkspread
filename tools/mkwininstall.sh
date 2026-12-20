@@ -21,7 +21,7 @@ if [ $BUILD = 1 ]; then
   [ -f "$MK_WIN64_UNITS/sysutils.ppu" ] || { echo "mkwininstall: set MK_WIN64_UNITS (the win64 units of the run-time library)" >&2; exit 2; }
   P=$(cd "$MK_WIN64_UNITS/../../.." && pwd)/packages
   rm -f build/win/mkspreadt.exe
-  mkrtl/tools/winfpc.sh -Mobjfpc -Sh -O2 -XX -Xs -Fumktui/src -Fimktui/src -Fu"$P/rtl-generics/src" -Fi"$P/rtl-generics/src" \
+  mkrtl/tools/winfpc.sh -Mobjfpc -Sh -O2 -XX -Xs -Fumktui/src -Fumksheet/src -Fimktui/src -Fu"$P/rtl-generics/src" -Fi"$P/rtl-generics/src" \
     -FEbuild/win -omkspreadt.exe src/mkspreadt.pas > build/win/build.log 2>&1 \
     || { grep -E "Error|Fatal" build/win/build.log | head -5; echo "mkwininstall: the build failed (build/win/build.log)" >&2; exit 1; }
   echo "mkwininstall: build/win/mkspreadt.exe built"
