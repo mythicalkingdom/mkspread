@@ -8,7 +8,7 @@ interface
 const
   ProgramName = 'mkspread';       { the project }
   ExeName = 'mkspreadt';          { the text mode program }
-  ProgramVersion = '0.10.2';
+  ProgramVersion = '0.10.3';
 
 { the text printed by --version }
 function VersionText: string;
