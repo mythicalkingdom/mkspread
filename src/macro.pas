@@ -34,7 +34,7 @@ unit macro;
 
 interface
 
-uses Classes, SysUtils, uSheet, uFormula, session, controller;
+uses uLimits, Classes, SysUtils, uSheet, uFormula, session, controller;
 
 type
   TWait = (wNone, wQuestion, wPrompt, wMenu, wGet);

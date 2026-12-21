@@ -20,7 +20,7 @@ unit controller;
 
 interface
 
-uses session, commands, uSheet;
+uses uLimits, session, commands, uSheet;
 
 type
   TController = class

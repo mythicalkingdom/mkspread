@@ -21,7 +21,7 @@ unit session;
 
 interface
 
-uses Classes, uSheet, menutree, uCalc, uPrinting, config;
+uses uLimits, Classes, uSheet, menutree, uCalc, uPrinting, config;
 
 type
   TMode = (mReady, mLabel, mValue, mEdit, mMenu, mGoto, mPrompt, mPoint, mNames, mFind, mHelp);

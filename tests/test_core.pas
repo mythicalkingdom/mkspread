@@ -3,7 +3,7 @@
 program test_core;
 {$mode objfpc}{$H+}
 
-uses SysUtils, Classes, Math, uFnTime, macro, cmdfile, uDataOps, keys, uEditOps, uCharsets, uWk1, uTextImport, uFormula, uSheet, uCellFmt, uDates, menutree, menudata, session, commands, controller, helpdata, uRefEdit, uPrinting, cmdprint, config, recovery, version, defaults, uLocaleNum, terminal;
+uses uLimits, SysUtils, Classes, Math, uFnTime, macro, cmdfile, uDataOps, keys, uEditOps, uCharsets, uWk1, uTextImport, uFormula, uSheet, uCellFmt, uDates, menutree, menudata, session, commands, controller, helpdata, uRefEdit, uPrinting, cmdprint, config, recovery, version, defaults, uLocaleNum, terminal;
 
 var
   Fails, Total: Integer;

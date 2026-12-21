@@ -42,7 +42,7 @@ procedure OpenFileChoices(S: TSession; const patterns: string; quiet: Boolean = 
 
 implementation
 
-uses SysUtils, uSheet, uWk1, uFormula, uCalc, uEditOps, uTextImport, uCellFmt, uPrinting;
+uses uLimits, SysUtils, uSheet, uWk1, uFormula, uCalc, uEditOps, uTextImport, uCellFmt, uPrinting;
 
 const
   WorksheetPatterns = '*.WK1;*.WKS';
