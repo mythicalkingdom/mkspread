@@ -32,7 +32,7 @@ type
 
 implementation
 
-uses uLimits, terminal, uSheet, uCellFmt, menutree, u8edit, helpdata, uLocaleNum, uDates, DateUtils, Classes, SysUtils;
+uses uLimits, uRefEdit, Math, terminal, uSheet, uCellFmt, menutree, u8edit, helpdata, uLocaleNum, uDates, DateUtils, Classes, SysUtils;
 
 const
   MinW = 80;
@@ -59,6 +59,7 @@ var
   ci, cj, c, x, w, k, av, hx, hw: Integer;
   cell: TCell;
   sel: TRange;
+  rx, rw: array[0..7] of Integer;
   pre: Char;
   txt: string;
 
@@ -77,6 +78,8 @@ begin
   hx := 0;
   hw := 0;
   x := 1;
+  FillChar(rx, SizeOf(rx), 0);
+  FillChar(rw, SizeOf(rw), 0);
   if active then sel := S.Selection else sel := NormRange(0, 0, 0, 0);
   for ci := 0 to High(cols) do
   begin
@@ -87,6 +90,13 @@ begin
       if hx = 0 then hx := x;
       hw := x + w - hx;
     end;
+    if active then
+      for k := 0 to Min(High(S.RefHL), 7) do
+        if (r >= S.RefHL[k].R1) and (r <= S.RefHL[k].R2) and (c >= S.RefHL[k].C1) and (c <= S.RefHL[k].C2) then
+        begin
+          if rx[k] = 0 then rx[k] := x;
+          rw[k] := x + w - rx[k];
+        end;
     cell := S.Sheet.Find(r, c);
     if (cell <> nil) and (cell.Raw <> '') then
     begin
@@ -138,6 +148,9 @@ begin
     Inc(x, w);
   end;
   TermPut(x0 + BorderW, y, taNormal, UTF8Encode(buf));
+  for k := 0 to 7 do
+    if rw[k] > 0 then
+      TermPut(x0 + BorderW - 1 + rx[k], y, TAttr(Ord(taRef0) + k mod 4), UTF8Encode(Copy(buf, rx[k], rw[k])));
   if hw > 0 then
     TermPut(x0 + BorderW - 1 + hx, y, taHi, UTF8Encode(Copy(buf, hx, hw)));
 end;
@@ -309,6 +322,9 @@ var
 begin
   w := TermWidth;
   h := TermHeight;
+  SetLength(S.RefHL, 0);
+  if (S.Mode in [mValue, mEdit]) and (S.Entry <> '') and (S.Entry[1] in ['+', '-', '(', '@', '#', '$', '.', '0'..'9']) then
+    S.RefHL := FormulaBlocks(S.Entry);
   TermClear;
   TermHideCursor;
   if (w < MinW) or (h < MinH) then

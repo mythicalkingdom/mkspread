@@ -187,7 +187,9 @@ begin
     'Esc cancels an entry, Backspace deletes a character, F2 edits it.|' +
     'In a formula, after an operator, ( or comma, an arrow key points at a cell|' +
     'instead of ending the entry (POINT): the address is typed for you.  Press .|' +
-    'to anchor a range, F4 to make the reference absolute, then go on typing.|' +
+    'to anchor a range (or hold Shift with the arrows), F4 to make the reference|' +
+    'absolute, then go on typing.  The cells the formula uses are marked in colour|' +
+    'on the worksheet (underlined on a terminal without colours).|' +
     'An arrow key ends the entry and moves the pointer.',
     'editing,formulas');
 

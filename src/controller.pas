@@ -470,6 +470,14 @@ begin
   FS.OrigRow := FS.CurRow; FS.OrigCol := FS.CurCol;
   FS.OrigTop := FS.TopRow; FS.OrigLeft := FS.LeftCol;
   FS.Anchored := False;
+  if (k >= kShiftUp) and (k <= kShiftRight) then
+  begin
+    { shift: the range starts at the cell the pointer is on }
+    FS.Anchored := True;
+    FS.AnchorR := FS.CurRow;
+    FS.AnchorC := FS.CurCol;
+    k := k - kShiftArrowDelta;
+  end;
   NavKey(k);
   RefreshFormPoint;
 end;
@@ -499,6 +507,17 @@ begin
       begin
         EndFormPoint(False);
         EntryKey(k);
+      end;
+    kShiftUp, kShiftDown, kShiftLeft, kShiftRight:
+      begin
+        if not FS.Anchored then
+        begin
+          FS.Anchored := True;
+          FS.AnchorR := FS.CurRow;
+          FS.AnchorC := FS.CurCol;
+        end;
+        NavKey(k - kShiftArrowDelta);
+        RefreshFormPoint;
       end;
     Ord('.'):
       begin
@@ -984,6 +1003,10 @@ end;
 procedure TController.HandleKey(k: Integer);
 begin
   if k = kNone then exit;
+  { a shifted arrow points at a range while a formula is typed; anywhere else it is the plain arrow }
+  if (k >= kShiftUp) and (k <= kShiftRight) and
+     not ((FS.Mode = mValue) and (FS.FPActive or CanPoint)) then
+    k := k - kShiftArrowDelta;
   { STEP (Alt-F2) and LEARN (Alt-F5) switch on and off whatever the mode }
   if k = kAltF1 + 1 then begin FS.StepOn := not FS.StepOn; exit; end;
   if k = kAltF1 + 4 then begin FS.Msg := ''; FS.ToggleLearn; exit; end;
@@ -998,7 +1021,7 @@ begin
     exit;
   end;
   if (FS.Mode = mValue) and not FS.FPActive and CanPoint and
-     ((k = kUp) or (k = kDown) or (k = kLeft) or (k = kRight) or (k = kPgUp) or (k = kPgDn) or
+     ((k >= kShiftUp) and (k <= kShiftRight) or (k = kUp) or (k = kDown) or (k = kLeft) or (k = kRight) or (k = kPgUp) or (k = kPgDn) or
       (k = kCtrlLeft) or (k = kCtrlRight) or (k = kTab) or (k = kShiftTab)) then
   begin
     FS.Msg := '';

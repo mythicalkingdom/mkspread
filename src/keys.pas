@@ -44,6 +44,10 @@ const
   kCtrlHome = kSpecialBase + 16;  kCtrlEnd = kSpecialBase + 17;
   kCtrlPgUp = kSpecialBase + 18;  kCtrlPgDn = kSpecialBase + 19;
   kResize = kSpecialBase + 20;
+  { shifted arrows: they point at a range while a formula is typed, and are the plain arrows everywhere else }
+  kShiftUp = kSpecialBase + 21;   kShiftDown = kSpecialBase + 22;
+  kShiftLeft = kSpecialBase + 23; kShiftRight = kSpecialBase + 24;
+  kShiftArrowDelta = 20;          { the plain arrow is the shifted one minus this }
   kF1 = kSpecialBase + 32;        { kF1 .. kF10 are consecutive }
   kF10 = kF1 + 9;
   kAltF1 = kSpecialBase + 48;     { kAltF1 .. kAltF10 are consecutive }
@@ -96,7 +100,7 @@ implementation
 uses SysUtils;
 
 const
-  Map: array[0..51] of TKeySeq = (
+  Map: array[0..56] of TKeySeq = (
     (Seq: #27'[A';    Key: kUp;        Note: 'terminals in normal cursor mode'),
     (Seq: #27'[B';    Key: kDown;      Note: 'terminals in normal cursor mode'),
     (Seq: #27'[C';    Key: kRight;     Note: 'terminals in normal cursor mode'),
@@ -117,9 +121,14 @@ const
     (Seq: #27'[5D';   Key: kCtrlLeft;  Note: 'older xterm, rxvt'),
     (Seq: #27'Oc';    Key: kCtrlRight; Note: 'rxvt'),
     (Seq: #27'Od';    Key: kCtrlLeft;  Note: 'rxvt'),
-    (Seq: #27'[c';    Key: kRight;     Note: 'rxvt shift-right'),
-    (Seq: #27'[1;2C'; Key: kRight;     Note: 'xterm shift-right (treated as plain)'),
-    (Seq: #27'[1;2D'; Key: kLeft;      Note: 'xterm shift-left (treated as plain)'),
+    (Seq: #27'[a';    Key: kShiftUp;   Note: 'rxvt shift-up'),
+    (Seq: #27'[b';    Key: kShiftDown; Note: 'rxvt shift-down'),
+    (Seq: #27'[c';    Key: kShiftRight; Note: 'rxvt shift-right'),
+    (Seq: #27'[d';    Key: kShiftLeft; Note: 'rxvt shift-left'),
+    (Seq: #27'[1;2A'; Key: kShiftUp;   Note: 'xterm, VTE, tmux, PuTTY shift-up'),
+    (Seq: #27'[1;2B'; Key: kShiftDown; Note: 'xterm, VTE, tmux, PuTTY shift-down'),
+    (Seq: #27'[1;2C'; Key: kShiftRight; Note: 'xterm, VTE, tmux, PuTTY shift-right'),
+    (Seq: #27'[1;2D'; Key: kShiftLeft; Note: 'xterm, VTE, tmux, PuTTY shift-left'),
     (Seq: #27'[Z';    Key: kShiftTab;  Note: 'most terminals'),
     (Seq: #27'[1;3P'; Key: kAltF1;     Note: 'xterm alt-F1'),
     (Seq: #27'[1;3Q'; Key: kAltF1 + 1; Note: 'xterm alt-F2'),
@@ -219,6 +228,8 @@ begin
     kPgUp: Result := 'PgUp';       kPgDn: Result := 'PgDn';
     kIns: Result := 'Ins';         kDel: Result := 'Del';
     kShiftTab: Result := 'Shift-Tab';
+    kShiftUp: Result := 'Shift-Up';     kShiftDown: Result := 'Shift-Down';
+    kShiftLeft: Result := 'Shift-Left'; kShiftRight: Result := 'Shift-Right';
     kCtrlLeft: Result := 'Ctrl-Left';   kCtrlRight: Result := 'Ctrl-Right';
     kCtrlUp: Result := 'Ctrl-Up';       kCtrlDown: Result := 'Ctrl-Down';
     kCtrlHome: Result := 'Ctrl-Home';   kCtrlEnd: Result := 'Ctrl-End';
@@ -236,10 +247,10 @@ begin
     kEsc: Result := '{ESC}';
     kBackspace: Result := '{BS}';
     kTab: Result := '{BIGRIGHT}';
-    kUp: Result := '{UP}';
-    kDown: Result := '{DOWN}';
-    kLeft: Result := '{LEFT}';
-    kRight: Result := '{RIGHT}';
+    kUp, kShiftUp: Result := '{UP}';
+    kDown, kShiftDown: Result := '{DOWN}';
+    kLeft, kShiftLeft: Result := '{LEFT}';
+    kRight, kShiftRight: Result := '{RIGHT}';
     kHome: Result := '{HOME}';
     kEnd: Result := '{END}';
     kPgUp: Result := '{PGUP}';

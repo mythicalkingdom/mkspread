@@ -26,7 +26,7 @@ interface
 uses TuiKeys;
 
 type
-  TAttr = (taNormal, taHi, taMsg);
+  TAttr = (taNormal, taHi, taMsg, taRef0, taRef1, taRef2, taRef3);   { taRef: the cells a typed formula refers to }
 
 { False when there is no terminal to draw on }
 function TermInit: Boolean;
@@ -153,6 +153,7 @@ begin
       taNormal: Scr.PutText(x - 1, y - 1, s, 0, 0, 0);
       taHi:     Scr.PutText(x - 1, y - 1, s, 0, 0, cfReverse);
       taMsg:    Scr.PutText(x - 1, y - 1, s, 0, 0, cfBold);
+      taRef0, taRef1, taRef2, taRef3: Scr.PutText(x - 1, y - 1, s, 0, 0, cfUnderline);
     end;
     exit;
   end;
@@ -160,6 +161,10 @@ begin
     taNormal: Scr.PutText(x - 1, y - 1, s, TuiIndex(7), TuiIndex(0), 0);
     taHi:     Scr.PutText(x - 1, y - 1, s, TuiIndex(0), TuiIndex(6), 0);
     taMsg:    Scr.PutText(x - 1, y - 1, s, TuiIndex(3), TuiIndex(0), cfBold);
+    taRef0:   Scr.PutText(x - 1, y - 1, s, TuiIndex(0), TuiIndex(2), 0);
+    taRef1:   Scr.PutText(x - 1, y - 1, s, TuiIndex(0), TuiIndex(3), 0);
+    taRef2:   Scr.PutText(x - 1, y - 1, s, TuiIndex(7), TuiIndex(5), 0);
+    taRef3:   Scr.PutText(x - 1, y - 1, s, TuiIndex(7), TuiIndex(4), 0);
   end;
 end;
 

@@ -1318,6 +1318,33 @@ begin
   CheckStr(FormatTag(S.Sheet.Find(2, 1).Fmt), 'C2', 'first cell formatted');
   Check(S.Sheet.Find(1, 1).Fmt.UseGlobal, 'unselected cell unchanged');
 
+  { shifted arrows point at a range while a formula is typed, and move plainly elsewhere }
+  S.CurRow := 1; S.CurCol := 1;
+  Ctl.HandleKey(kShiftDown);
+  CheckInt(S.CurRow, 2, 'shift-down in READY moves like down');
+  S.CurRow := 5; S.CurCol := 3;
+  Feed('@sum(');
+  Ctl.HandleKey(kShiftUp);
+  Ctl.HandleKey(kShiftUp);
+  Ctl.HandleKey(kShiftLeft);
+  CheckStr(S.Entry, '@sum(B3..C5', 'shift-arrows point at a range: ' + S.Entry);
+  Ctl.HandleKey(kRight);
+  CheckStr(S.Entry, '@sum(C3..C5', 'a plain arrow moves the free corner: ' + S.Entry);
+  S.Mode := mValue;
+  Ctl.HandleKey(kEsc);
+  Ctl.HandleKey(kEsc);
+  S.Mode := mReady;
+  S.CurRow := 5; S.CurCol := 3;
+  Feed('+A1*');
+  Ctl.HandleKey(kShiftDown);
+  CheckStr(S.Entry, '+A1*C5..C6', 'shift-arrow starts a range at the pointer: ' + S.Entry);
+  S.RefHL := FormulaBlocks(S.Entry);
+  CheckInt(Length(S.RefHL), 2, 'the references are found for the screen');
+  Ctl.HandleKey(kEsc);
+  Ctl.HandleKey(kEsc);
+  Ctl.HandleKey(kEsc);
+  Check(S.Mode = mReady, 'back to READY');
+
   { typing a range }
   Feed('/rfr');
   Check(S.Mode = mPoint, 'reset asks for a range');

@@ -21,7 +21,7 @@ unit session;
 
 interface
 
-uses uLimits, Classes, uSheet, menutree, uCalc, uPrinting, config;
+uses uLimits, uRefEdit, Classes, uSheet, menutree, uCalc, uPrinting, config;
 
 type
   TMode = (mReady, mLabel, mValue, mEdit, mMenu, mGoto, mPrompt, mPoint, mNames, mFind, mHelp);
@@ -134,6 +134,7 @@ type
     Changes: Cardinal;                  { counts changes (for the recovery file) }
     SeenVersion: Cardinal;
     Print: TPrintSettings;               { /Print settings and the output not yet sent }
+    RefHL: array of TRefBlock;          { what a formula under entry refers to (set by the view for each draw) }
     FPActive: Boolean;                  { pointing at cells while typing a formula }
     FPStart, FPLen: Integer;            { where the reference text is in the entry }
     Range: TRange;                      { result of the last range prompt }

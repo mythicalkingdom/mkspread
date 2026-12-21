@@ -30,6 +30,7 @@ after Esc is Alt-letter.  On very slow links, type Esc then wait briefly.
 | Enter, Up, Down | EDIT | accept (arrows also move) |
 | Esc | EDIT / prompts | cancel |
 | `.` | POINT | anchor the range at the pointer |
+| Shift + arrows | formula entry, POINT | start or extend a range (plain arrows everywhere else) |
 | Esc, Backspace | POINT | unanchor, then cancel |
 | letters/digits | POINT | type a range such as `A1..C5` instead of pointing |
 | Left, Right | column-width prompt | change the width and preview it |

@@ -103,6 +103,8 @@ check(s.line(1).startswith('S4:') or s.line(1).startswith('T4:') or s.line(1)[0]
       'Ctrl-Right moves a screen right', s.line(1))
 s.send('\x1bx')      # Alt-X
 check('No macro \\X is defined' in s.line(25), 'Alt-letter recognised', s.line(25))
+s.send('\x1b[1;2B')  # Shift-Down (xterm) in READY is Down
+check(s.line(1).endswith('READY'), 'Shift-Down in READY is harmless', s.line(1))
 s.send('\x1bOS')     # F4 (xterm) does nothing in READY
 check(s.line(1).endswith('READY'), 'F4 in READY is harmless', s.line(1))
 s.send('\x1b[1;3S')  # Alt-F4
