@@ -4,7 +4,7 @@ import os, sys, time, tempfile, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from term import Session
 
-BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mkspreadt')
+BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mkspread')
 fails = total = 0
 
 

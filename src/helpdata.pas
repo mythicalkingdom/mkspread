@@ -171,7 +171,7 @@ begin
     'Alt-F3  run a macro by name     Alt-F5  LEARN on or off|' +
     'Alt-A .. Alt-Z  run the macro named \A .. \Z|' +
     '|' +
-    'Some terminals keep Alt and function keys for themselves.  Run mkspreadt with|' +
+    'Some terminals keep Alt and function keys for themselves.  Run mkspread with|' +
     '--keytest to see what your terminal sends.',
     'macros,keys');
 

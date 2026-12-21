@@ -3,7 +3,7 @@
 Terminals cannot send every key a DOS keyboard could.  mkspread receives keys
 through the mktui key parser (xterm, VT100, Linux console, rxvt and fixterms
 sequences, with Shift, Ctrl and Alt; no terminfo needed) and `src/terminal.pas`, which turns
-its events into the logical keys of `src/keys.pas`.  Run `mkspreadt --keytest` to see exactly what
+its events into the logical keys of `src/keys.pas`.  Run `mkspread --keytest` to see exactly what
 your terminal delivers.
 
 | Key | Meaning | Notes |

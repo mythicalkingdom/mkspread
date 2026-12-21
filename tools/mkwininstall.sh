@@ -8,7 +8,7 @@
 #     INNO_ISCC   the path of ISCC.exe as a Linux path  (default: Inno Setup in C:\Program Files of ~/.wine, else $INNO_PREFIX/drive_c/InnoSetup/ISCC.exe)
 #     INNO_PREFIX the wine prefix of Inno Setup         (default: ~/.wine when it has Inno Setup, else $HOME/.wine-inno)
 #   VERSION     the version of the setup (default: ProgramVersion in src/version.pas)
-#   output:     build/win/mkspreadt.exe  and  build/mkspread-<version>-setup.exe
+#   output:     build/win/mkspread.exe  and  build/mkspread-<version>-setup.exe
 cd "$(dirname "$0")/.." || exit 1
 BUILD=1; SETUP=1
 for a in "$@"; do case "$a" in --no-build) BUILD=0;; --no-setup) SETUP=0;; esac; done
@@ -20,11 +20,11 @@ mkdir -p build/win
 if [ $BUILD = 1 ]; then
   [ -f "$MK_WIN64_UNITS/sysutils.ppu" ] || { echo "mkwininstall: set MK_WIN64_UNITS (the win64 units of the run-time library)" >&2; exit 2; }
   P=$(cd "$MK_WIN64_UNITS/../../.." && pwd)/packages
-  rm -f build/win/mkspreadt.exe
+  rm -f build/win/mkspread.exe
   mkrtl/tools/winfpc.sh -Mobjfpc -Sh -O2 -XX -Xs -Fumktui/src -Fumksheet/src -Fimktui/src -Fu"$P/rtl-generics/src" -Fi"$P/rtl-generics/src" \
-    -FEbuild/win -omkspreadt.exe src/mkspreadt.pas > build/win/build.log 2>&1 \
+    -FEbuild/win -omkspread.exe src/mkspread.pas > build/win/build.log 2>&1 \
     || { grep -E "Error|Fatal" build/win/build.log | head -5; echo "mkwininstall: the build failed (build/win/build.log)" >&2; exit 1; }
-  echo "mkwininstall: build/win/mkspreadt.exe built"
+  echo "mkwininstall: build/win/mkspread.exe built"
 fi
 [ $SETUP = 1 ] || exit 0
 PREFIX=${INNO_PREFIX:-}

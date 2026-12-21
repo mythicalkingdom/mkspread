@@ -1,8 +1,9 @@
 # mkspread
 
 A terminal spreadsheet for people who know the classic DOS spreadsheets:
-same screen layout, same `/` menu, same keystrokes.  The text mode program is
-`mkspreadt`.  Reads and writes
+same screen layout, same `/` menu, same keystrokes.  The program is `mkspread` (it was
+`mkspreadt` in 0.10.1 to 0.10.3; the Debian package keeps that name as a link for now; the graphical
+spreadsheet is [mkcalc](https://github.com/mythicalkingdom/mkcalc)).  Reads and writes
 `.WK1` / `.WKS` files.  GPL-3.0-or-later.
 
 ![The worksheet screen](docs/images/worksheet.png)
@@ -13,7 +14,7 @@ same screen layout, same `/` menu, same keystrokes.  The text mode program is
 
 (The screenshots are made by `tools/screenshot.py` from the real program.)
 
-Status: **0.10.3**.  Working: formulas and the `@function` library, editing
+Status: **0.10.4**.  Working: formulas and the `@function` library, editing
 commands, range names, titles, windows, worksheet files (`.WK1`, `.WKS`, text
 import), macros with recording and step mode, the `/Data` commands, `/Print`
 (to a file or through `lp`), context help (F1), F4 and pointing in formulas,
@@ -36,11 +37,11 @@ formula re-encodes byte for byte and recalculates to the stored value, and
 round-trips the file.
 
     git submodule update --init   once, after cloning: fetches mkrtl, mktui and mksheet
-    make          build to build/mkspreadt
+    make          build to build/mkspread
     make install  install to /usr/local (PREFIX=, DESTDIR= work); make uninstall
     make demo     run with a sample sheet
     make test     unit tests + end-to-end screen tests
-    ./build/mkspreadt --help
+    ./build/mkspread --help
 
 Layout: `src/` the units of the terminal program (`session`, `controller`, `view`, `terminal`, `macro`, the menus and
 the `cmd*` commands, `config`, `recovery`, ...), `tests/`, `docs/`, `packaging/`, `tools/`, `build/` (output), and three git

@@ -14,7 +14,7 @@
   You should have received a copy of the GNU General Public License
   along with this program.  If not, see <https://www.gnu.org/licenses/>. }
 
-program mkspreadt;
+program mkspread;
 {$mode objfpc}{$H+}
 
 uses SysUtils, DateUtils, StrUtils, keys, terminal, session, commands, controller, view, demo, keytest,
@@ -22,7 +22,7 @@ uses SysUtils, DateUtils, StrUtils, keys, terminal, session, commands, controlle
 
 procedure Usage;
 begin
-  WriteLn('Usage: mkspreadt [options] [file.wk1]');
+  WriteLn('Usage: mkspread [options] [file.wk1]');
   WriteLn('  --demo         start with the sample worksheet');
   WriteLn('  --expand       use the whole terminal instead of 80x25');
   WriteLn('  --autosave=N   save the worksheet to its file every N minutes (0 = off)');
@@ -111,7 +111,7 @@ begin
       if S.SystemCmd = '' then
       begin
         WriteLn;
-        WriteLn('mkspreadt: type exit to return to the worksheet.');
+        WriteLn('mkspread: type exit to return to the worksheet.');
         ExecuteProcess(ShellProgram, []);
       end
       else
@@ -163,7 +163,7 @@ begin
   V := TView.Create;
   DefaultConfig(cfg);
   LoadConfig(cfg, problems);
-  if problems <> '' then Write(StdErr, 'mkspreadt: ', ConfigPath, ': ', problems);
+  if problems <> '' then Write(StdErr, 'mkspread: ', ConfigPath, ': ', problems);
   V.Expand := cfg.Expand;
   for i := 1 to ParamCount do
   begin
@@ -175,7 +175,7 @@ begin
     begin
       if not TryStrToInt(Copy(opt, 12, MaxInt), cfg.AutosaveMinutes) or (cfg.AutosaveMinutes < 0) then
       begin
-        WriteLn('mkspreadt: --autosave needs a number of minutes');
+        WriteLn('mkspread: --autosave needs a number of minutes');
         Halt(2);
       end;
     end
@@ -183,7 +183,7 @@ begin
     else if (opt = '--help') or (opt = '-h') then begin Usage; Halt(0); end
     else if (Length(opt) > 0) and (opt[1] = '-') then
     begin
-      WriteLn('mkspreadt: unknown option ', ParamStr(i));
+      WriteLn('mkspread: unknown option ', ParamStr(i));
       Usage;
       Halt(2);
     end
@@ -205,7 +205,7 @@ begin
     loadMsg := RetrieveFile(S, startFile);
     if loadMsg <> '' then
     begin
-      WriteLn('mkspreadt: ', loadMsg);
+      WriteLn('mkspread: ', loadMsg);
       Halt(1);
     end;
   end;
@@ -221,7 +221,7 @@ begin
   TermSetColourMode(cfg.ColourMode);
   if not TermInit then
   begin
-    WriteLn(StdErr, 'mkspreadt: needs a terminal (standard input and output must be a console)');
+    WriteLn(StdErr, 'mkspread: needs a terminal (standard input and output must be a console)');
     Halt(1);
   end;
   InstallHangupHandlers;

@@ -2,7 +2,7 @@
 """Screenshots of mkspread for the README: runs the program in a pty, sends keys, and draws
 the screen (text and the cyan highlight) into a PNG with the DejaVu Sans Mono font.
 
-usage: tools/screenshot.py        (writes docs/images/*.png; needs Pillow and a built build/mkspreadt)
+usage: tools/screenshot.py        (writes docs/images/*.png; needs Pillow and a built build/mkspread)
 """
 import os, sys, tempfile, shutil
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests'))
@@ -10,7 +10,7 @@ from term import Session
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-BIN = os.path.join(ROOT, 'build', 'mkspreadt')
+BIN = os.path.join(ROOT, 'build', 'mkspread')
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'
 BG, FG, CYAN, DARK = (0, 0, 0), (222, 222, 222), (0, 170, 170), (0, 0, 0)
 

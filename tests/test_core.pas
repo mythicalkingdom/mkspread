@@ -1937,7 +1937,7 @@ begin
   DeleteStale(st);
   Check(not FindStale.Found, 'and can be deleted');
   RecoveryDirOverride := '';
-  CheckStr(VersionText.Split([#10])[0], 'mkspreadt ' + ProgramVersion, 'the version line');
+  CheckStr(VersionText.Split([#10])[0], 'mkspread ' + ProgramVersion, 'the version line');
   Check(Pos('1-2-3', VersionText) + Pos('Lotus', VersionText) = 0, 'no trademarked names in the version text');
 end;
 
