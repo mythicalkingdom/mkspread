@@ -82,5 +82,9 @@ find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE/usr/share" -type f -exec chmod 644 {} +
 fakeroot dpkg-deb --build --root-owner-group "$STAGE" "$OUT" > /dev/null
 rm -rf "$STAGE"
+# keep the packages of the last 3 versions here (of this architecture), remove older ones
+ls build/mkspread_*_"$ARCH".deb | sort -V | head -n -3 | while read -r old; do
+  [ "$old" = "$OUT" ] || { rm -f -- "$old"; echo "removed $old"; }
+done
 echo "$OUT"
 dpkg-deb --info "$OUT" | grep -E "Package|Version|Architecture|Installed|Depends|Suggests"

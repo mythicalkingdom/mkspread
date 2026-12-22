@@ -78,7 +78,7 @@ wincheck:
 	$(MKRTL)/../tools/winfpc.sh -Mobjfpc -Sh -Fu$(MKTUI) -Fu$(MKSHEET) -Fi$(MKTUI) -Fu$(MK_WIN64_PACKAGES)/rtl-generics/src -Fi$(MK_WIN64_PACKAGES)/rtl-generics/src -FEbuild/win src/mkspread.pas
 
 clean:
-	rm -rf build/*
+	find build -mindepth 1 -maxdepth 1 ! -name '*.deb' -exec rm -rf {} +
 	touch build/.gitkeep
 
 PREFIX  ?= /usr/local
