@@ -36,7 +36,7 @@ The file layer is tested against real files: if a `private-samples/` folder
 formula re-encodes byte for byte and recalculates to the stored value, and
 round-trips the file.
 
-    git submodule update --init   once, after cloning: fetches mkrtl, mktui and mksheet
+    git submodule update --init --recursive   once, after cloning: fetches mkrtl, mktui and mksheet
     make          build to build/mkspread
     make install  install to /usr/local (PREFIX=, DESTDIR= work); make uninstall
     make demo     run with a sample sheet

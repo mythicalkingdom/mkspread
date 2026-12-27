@@ -6,10 +6,10 @@ FLAGS = -Mobjfpc -Sh -O2 -Fusrc -Fu$(MKRTL) -Fu$(MKTUI) -Fu$(MKSHEET) -Fi$(MKRTL
 SRCS  = $(wildcard src/*.pas) $(wildcard $(MKRTL)/*.pas) $(wildcard $(MKTUI)/*.pas) $(wildcard $(MKSHEET)/*.pas)
 
 ifeq ($(wildcard $(MKRTL)/MKB.Def),)
-$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init')
+$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init --recursive')
 endif
 ifeq ($(wildcard $(MKSHEET)/uSheet.pas),)
-$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init')
+$(error mkrtl, mktui and mksheet are git submodules: run 'git submodule update --init --recursive')
 endif
 
 all: build/mkspread

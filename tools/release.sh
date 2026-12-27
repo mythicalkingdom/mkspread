@@ -24,7 +24,7 @@ if [ "$DRY" = no ]; then
   git fetch -q origin main --tags
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "main is not the same as origin/main: push (or pull) first"; exit 1; }
   if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then echo "tag $TAG exists: bump ProgramVersion in src/version.pas"; exit 1; fi
-  if git submodule status | grep -q '^[-+U]'; then echo "a submodule is not at its pinned commit (git submodule update --init)"; exit 1; fi
+  if git submodule status | grep -q '^[-+U]'; then echo "a submodule is not at its pinned commit (git submodule update --init --recursive)"; exit 1; fi
 fi
 
 echo "== version $VERSION ($TAG)"
